@@ -11,8 +11,8 @@ jobs:
 
           cat > AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="r.s" android:versionCode="1" android:versionName="1.0">
-            <application android:label="Reset">
+              package="r.ui" android:versionCode="1" android:versionName="1.0">
+            <application android:label="Reset UI">
               <activity android:name=".M" android:exported="true"
                   android:excludeFromRecents="true" android:noHistory="true"
                   android:theme="@android:style/Theme.Translucent.NoTitleBar">
@@ -30,7 +30,7 @@ jobs:
           EOF
 
           cat > M.java <<'EOF'
-          package r.s;
+          package r.ui;
 
           import android.app.Activity;
           import android.app.AlertDialog;
@@ -43,14 +43,14 @@ jobs:
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
                   if (Intent.ACTION_ASSIST.equals(getIntent().getAction())) {
-                      su("setprop ctl.restart zygote");
+                      su("killall com.android.systemui");
                       finish();
                       return;
                   }
                   su("id");
                   new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                      .setTitle("Reset")
-                      .setMessage("Root iznini verin, sonra yardımcı uygulama olarak Reset'i seçin.")
+                      .setTitle("Reset UI")
+                      .setMessage("Root iznini verin, sonra yardımcı uygulama olarak Reset UI'ı seçin.")
                       .setPositiveButton("Ayarlar", new DialogInterface.OnClickListener() {
                           public void onClick(DialogInterface d, int w) {
                               startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
@@ -74,7 +74,7 @@ jobs:
 
           mkdir out
           javac -source 8 -target 8 -encoding utf-8 -bootclasspath $JAR -d out M.java
-          $BT/d8 --release --min-api 26 --lib $JAR --output . out/r/s/*.class
+          $BT/d8 --release --min-api 26 --lib $JAR --output . out/r/ui/*.class
           $BT/aapt2 link -o u.apk -I $JAR --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 26
           zip -j u.apk classes.dex
           $BT/zipalign -f 4 u.apk a.apk
